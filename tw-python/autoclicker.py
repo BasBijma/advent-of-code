@@ -31,25 +31,20 @@ TARGET_URL_SUBSTR = "tribalwars.nl"
 # ms subtracted from fire time for input/network latency. Tune if clicks miss.
 INPUT_JITTER_LATENCY_MS = 3
 
-# This subtracts from fire time (higher == earlier click)
-MANUAL_OFFSET_MS = 55
+# This subtracts from fire time (higher == earlier click) ~~ 20ms at home ethernet
+MANUAL_OFFSET_MS = 20
 
 # Safety cap on the timer-sync offset ONLY (not input jitter / manual offset). If a sync
 # reading claims the server clock is more than this far ahead of local, clamp it: a runaway
 # offset would yank the fire way too early. Clamping the offset down always fires LATER,
 # which is the safe direction. Jitter + manual offset are still applied in full on top.
-SYNC_OFFSET_CAP_MS = 85
+# ~~40ms at home ethernet
+SYNC_OFFSET_CAP_MS = 40
 
 # Final sync: average SYNC_SAMPLES offsets over SYNC_WINDOW_S before fire to cut rollover noise.
-SYNC_SAMPLES = 6
+SYNC_SAMPLES = 4
 SYNC_WINDOW_S = 15.0
 SYNC_HEADROOM_S = 1.5  # min seconds before fire to start another sample (a sync takes ~1s)
-
-# Early-click guard: clicking early is a dead sin, a little late is fine. When the final
-# sync samples disagree, lean toward the offset that fires LATEST (= the smallest
-# server-local offset) instead of the plain mean, which sits mid-noise and risks early.
-# 0.0 = plain mean (original), 1.0 = always use the safest (latest-firing) sample.
-EARLY_BIAS = 0.6
 
 
 # ---------- CDP wrapper -------------------------------------------------------
@@ -104,7 +99,7 @@ def get_server_offset(cdp: CDP) -> float:
     """
     print("Syncing to in-game server clock...")
     prev = None
-    for _ in range(80):  # up to ~4s
+    for _ in range(600):  # up to ~4s at 5ms poll + ~1ms CDP RTT
         local_before = time.time() * 1000
         sample = cdp.eval(expr)
         local_after = time.time() * 1000
@@ -119,7 +114,7 @@ def get_server_offset(cdp: CDP) -> float:
             return offset_ms / 1000.0
 
         prev = sample
-        time.sleep(0.05)
+        time.sleep(0.005)
 
     raise RuntimeError("Never saw the server clock tick — page may be frozen.")
 
@@ -208,15 +203,9 @@ def sample_offsets(cdp: CDP, start_ts: float, end_ts: float, n: int, fire_at_ts:
     if not offsets:
         return None
     mean = sum(offsets) / len(offsets)
-    lo = min(offsets)  # smallest offset == latest (safest) fire; can't click early on it
-    chosen = lo + (1.0 - EARLY_BIAS) * (mean - lo)  # blend mean->safest by EARLY_BIAS
     spread = (max(offsets) - min(offsets)) * 1000
-    print(
-        f"  Offsets: mean {mean * 1000:+.0f}ms, safest {lo * 1000:+.0f}ms"
-        f" -> using {chosen * 1000:+.0f}ms"
-        f"  (early-bias {EARLY_BIAS:.2f}, spread {spread:.0f}ms over {len(offsets)})"
-    )
-    return chosen
+    print(f"  Offsets: mean {mean * 1000:+.0f}ms  (spread {spread:.0f}ms over {len(offsets)})")
+    return mean
 
 
 
