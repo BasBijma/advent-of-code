@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/api.ts","./src/main.tsx","./src/time.ts","./src/components/QueuedAttacks.tsx","./src/components/SentAttacks.tsx","./src/components/StatusBar.tsx","./src/components/VillageList.tsx","./vite.config.ts"],"version":"5.9.3"}

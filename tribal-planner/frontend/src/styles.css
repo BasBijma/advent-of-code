@@ -1,0 +1,251 @@
+:root {
+  /* Values sampled from the live Tribal Wars client */
+  --sand: #d2c09e; /* body backdrop behind the parchment image */
+  --parchment: #f4e4bc; /* content paper */
+  --parchment-light: #fdf6e4; /* light table rows */
+  --parchment-row: #ece0bc; /* alternating table rows */
+  --header-tan: #c1a264; /* table header base (under the sprite) */
+  --red: #7a1f15; /* ornate top banner */
+  --red-dark: #531009;
+  --red-trim: #cda24a; /* gold trim */
+  --btn-top: #947a62; /* brown button gradient (TW .btn) */
+  --btn-mid: #7b5c3d;
+  --btn-bot: #6c4824;
+  --wood: #603000; /* borders */
+  --wood-darker: #43250a;
+  --ink: #000; /* body text — TW uses black */
+  --ink-muted: #6b5a3e; /* muted text */
+  --border: #b8945a; /* inner borders on parchment */
+  --good: #4f7a16;
+  --good-bg: rgba(120, 160, 40, 0.18);
+  --good-border: rgba(120, 160, 40, 0.55);
+  --bad: #dc0000; /* TW resource-warning red */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--sand) url("/tw/bg-image.webp") no-repeat center top fixed;
+  color: var(--ink);
+  font: 12px/1.4 Verdana, Arial, sans-serif;
+}
+
+.app {
+  max-width: 1040px;
+  margin: 0 auto 1.25rem;
+  padding: 0 1.25rem 1.25rem;
+  background-color: var(--parchment);
+  background-image: url("/tw/contentbg.webp");
+  border: 2px solid var(--wood-darker);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 2px var(--red-trim) inset,
+    0 6px 22px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+/* Ornate red top banner — the real TW nav-bar texture (red leather + gold ridges) */
+h1 {
+  height: 51px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  margin: 0 -1.25rem;
+  padding: 0 1.25rem;
+  color: #ffe9b0;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.85);
+  background: #7a1813 url("/tw/topbar-main.webp") repeat-x center;
+  background-size: auto 51px;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 1.4rem 0 0.4rem;
+  color: var(--ink);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.25rem;
+}
+
+.loading {
+  padding: 3rem;
+  color: var(--ink);
+  text-align: center;
+  font-weight: 700;
+}
+.hint { color: var(--ink-muted); }
+
+/* Tan quick-menu strip, like the building shortcuts bar under TW's nav */
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 -1.25rem;
+  padding: 0.5rem 1.25rem;
+  background-image: linear-gradient(to bottom, #f2e1b2, #e2cb8f);
+  border-bottom: 1px solid var(--wood);
+  color: var(--ink);
+  font-size: 11px;
+}
+.statusbar strong { font-weight: 700; }
+.statusbar .src { color: var(--ink-muted); }
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: middle;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.capture {
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--good-bg);
+  border: 1px solid var(--good-border);
+  border-radius: 4px;
+}
+.capture strong { color: var(--btn-bot); }
+.capture-title { font-weight: 700; margin-bottom: 0.25rem; }
+.capture-row { padding: 0.1rem 0; }
+
+.target { margin: 1rem 0; }
+.target form { display: flex; gap: 0.5rem; align-items: center; }
+.target label { color: var(--ink-muted); }
+.current-target { margin-top: 0.4rem; color: var(--ink-muted); }
+
+input {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--wood);
+  background: #fffaf0;
+  color: var(--ink);
+}
+input:focus {
+  outline: none;
+  border-color: var(--btn-bot);
+  box-shadow: 0 0 0 2px rgba(108, 72, 36, 0.25);
+}
+
+/* Brown TW button (.btn): brown gradient, white text, black border, 5px radius */
+button {
+  font: inherit;
+  padding: 3px 8px;
+  border: 1px solid #000;
+  border-radius: 5px;
+  background-image: linear-gradient(
+    to bottom,
+    var(--btn-top) 0%,
+    var(--btn-mid) 22%,
+    var(--btn-bot) 30%,
+    var(--btn-bot) 100%
+  );
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}
+button:hover {
+  background-image: linear-gradient(
+    to bottom,
+    #a4886e 0%,
+    #8a6845 22%,
+    #79522a 30%,
+    #79522a 100%
+  );
+}
+button:active { background-image: linear-gradient(to bottom, var(--btn-bot), var(--btn-mid)); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+/* .ghost keeps the same brown TW button look (no separate light variant) */
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 0.5rem;
+  background: var(--parchment-light);
+  border: 1px solid var(--wood);
+}
+th, td {
+  padding: 2px 5px;
+  text-align: left;
+  white-space: nowrap;
+}
+thead th {
+  background: var(--header-tan) url("/tw/tableheader_bg3.webp") repeat-x;
+  background-size: auto 100%;
+  color: #000;
+  font-weight: 700;
+  border-right: 1px solid rgba(0, 0, 0, 0.12);
+}
+tbody tr { background: var(--parchment-light); }
+tbody tr:nth-child(even) { background: var(--parchment-row); }
+tbody tr:hover { background: #fff7df; }
+tbody td:first-child { font-weight: 700; } /* village names, like in-game */
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.unit-col { font-size: 10px; }
+.zero { color: var(--ink-muted); opacity: 0.5; }
+.unit-cell { display: flex; align-items: center; gap: 0.25rem; cursor: pointer; }
+.unit-cell input { padding: 0; }
+
+.landing-form { display: flex; gap: 0.5rem; align-items: center; }
+.landing-form label { color: var(--ink-muted); }
+
+.plan tr.too-late { color: var(--bad); }
+.plan tr.too-late:hover { background: rgba(220, 0, 0, 0.07); }
+
+.target-group {
+  margin: 1rem 0 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--parchment);
+  border: 1px solid var(--wood);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--border) inset;
+}
+.target-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.target-head label { color: var(--ink-muted); margin-left: auto; }
+.target-coords { font-size: 16px; font-weight: 700; color: #000; }
+.target-count { color: var(--ink-muted); }
+
+.soonest-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.soonest-btn svg { display: block; }
+
+/* Armed auto-send: red, to signal it will fire on its own. */
+.armed-btn {
+  background-image: linear-gradient(to bottom, #b3372c 0%, #8f221a 30%, #7a1f15 100%) !important;
+  border-color: #4d100b !important;
+  animation: armed-pulse 1.4s ease-in-out infinite;
+}
+@keyframes armed-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 0, 0, 0.5); }
+  50% { box-shadow: 0 0 0 3px rgba(220, 0, 0, 0); }
+}
+
+.sent { margin-top: 1.5rem; }
+.sent .ms { font-variant-numeric: tabular-nums; }
+.sent tr.landed { color: var(--ink-muted); }
+
+.villages-ref { margin-top: 2rem; }
+
+tr.captured-row { background: var(--good-bg); }
+.queued-tag {
+  color: var(--good);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+
+.error { color: var(--bad); margin-top: 0.5rem; font-weight: 700; }
