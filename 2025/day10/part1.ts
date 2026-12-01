@@ -1,4 +1,4 @@
-import { getInputFile } from '../globals';
+import { getInputFile } from '../../globals';
 const input = getInputFile(import.meta.url).split('\n').filter(l => l.trim());
 
 function parseLine(line: string) {
